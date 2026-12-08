@@ -331,6 +331,13 @@
   }
   .transicao-cortina-coracoes.aberta .painel-coracoes.esq { transform: translateX(-105%); }
   .transicao-cortina-coracoes.aberta .painel-coracoes.dir { transform: translateX(105%); }
+
+  /* Portal do coração (revela o vídeo) */
+  .transicao-portal .transicao-cena { height: 220px; display: flex; align-items: center; justify-content: center; }
+  .portal-coracao { font-size: 110px; line-height: 1; animation: portal-pulsar 1.2s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(255,77,109,.65)); }
+  @keyframes portal-pulsar { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+  .transicao-portal.aberto .portal-coracao { animation: portal-abrir 1s ease-in forwards; }
+  @keyframes portal-abrir { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.6); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
   .btn {
     display: inline-block; background: linear-gradient(135deg, #ff4d6d, #c9184a); color: #fff;
     border: none; border-radius: 999px; padding: 16px 34px; font-size: 1.1rem; font-weight: 700;
@@ -558,7 +565,13 @@
     <p class="assinatura-final">— Cristiano</p>
   </div>
 
-  <div class="raspadinhas oculto" id="raspadinhas">
+</section>
+
+<!-- ============ 7b. VALES (parte separada, depois do coração) ============ -->
+<section id="vales" class="oculto quadro">
+  <h2>Seus vales 💝</h2>
+  <p class="subtitulo">Raspe com o dedo para revelar cada vale!</p>
+  <div class="raspadinhas" id="raspadinhas">
     <div class="raspadinha" data-premio="vale um beijo">
       <div class="premio">
         <span class="vale">🎁 Vale</span>
@@ -588,8 +601,18 @@
       <canvas></canvas>
     </div>
   </div>
-  <p class="oculto" id="dica-raspadinha" style="margin-top:16px;color:#8a4b63;">👆 Raspe com o dedo para revelar os seus vales!</p>
+  <p id="dica-raspadinha" style="margin-top:16px;color:#8a4b63;">👆 Raspe com o dedo para revelar os seus vales!</p>
 </section>
+
+<!-- TRANSIÇÃO 5 — PORTAL DO CORAÇÃO (revela o vídeo)
+     Última transição: o coração cresce, brilha e se abre,
+     e o vídeo aparece de novo com o play funcionando. -->
+<div class="transicao transicao-portal oculto" data-alvo="video" data-tipo="portal" aria-hidden="true">
+  <div class="transicao-cena">
+    <span class="portal-coracao">❤️</span>
+  </div>
+  <p class="transicao-dica">O coração está se abrindo… o vídeo vem aí 💖</p>
+</div>
 
 <!-- ============ 8. VÍDEO DE NOVO (o mesmo vídeo, agora com o play funcionando) ============ -->
 <section id="video" class="oculto quadro">
@@ -756,7 +779,7 @@ envelopeWrap.addEventListener("click", function () {
     document.getElementById("teaser-video").scrollIntoView({ behavior: "smooth" });
     iniciarContador();
     observarQuadros(); // cada parte surge como um quadro ao rolar
-    iniciarTransicoes(); // gatinho, balão, pétalas e cortina revelam as seções
+    iniciarTransicoes(); // gatinho, balão, pétalas, cortina e portal revelam as seções
     iniciarTeaser(); // contagem de 6s e o botão de play que foge
     // As outras fotos sobem como balões com uma linha
     soltarBaloes();
@@ -866,6 +889,10 @@ function finalizarTransicao(bloco, secao) {
   bloco.dataset.feito = "2";
   bloco.classList.add("feita");
   if (secao) secao.classList.add("visivel");
+  // Última transição: o portal revela o vídeo (mostra, carrega e rola até ele)
+  if (bloco.getAttribute("data-alvo") === "video") {
+    mostrarVideoFinal();
+  }
   if (bloco.getAttribute("data-alvo") === "carta") {
     revelarCarta();
     var foto = document.querySelector("#carta .foto-casal");
@@ -909,6 +936,11 @@ var transicoes = {
   "cortina-coracoes": function (bloco, secao) {
     bloco.classList.add("aberta");
     setTimeout(function () { finalizarTransicao(bloco, secao); }, 800);
+  },
+  // Portal do coração: o coração cresce, brilha e se abre, revelando o vídeo
+  portal: function (bloco, secao) {
+    bloco.classList.add("aberto");
+    setTimeout(function () { finalizarTransicao(bloco, secao); }, 1100);
   }
 };
 
@@ -1040,7 +1072,7 @@ function iniciarTeaser() {
       var secao = $("teaser-video");
       secao.classList.add("sumindo");
       setTimeout(function () { secao.classList.add("oculto"); }, 800);
-    }, 4000);
+    }, 8000); // a mensagem triste fica 8s na tela, para ela ler com calma
   }
 }
 
@@ -1195,8 +1227,8 @@ var motivosVirados = new Set();
 
 /* ============================================================
    6. Vídeo de novo no final (o MESMO vídeo, com o play
-   funcionando normalmente). O vídeo só aparece depois que o
-   coração do final enche — ver concluir() no coração final.
+   funcionando normalmente). O vídeo só aparece depois que ela
+   passar pelos vales, pela última transição (o portal do coração).
 ============================================================ */
 var videoFinalMostrado = false;
 function mostrarVideoFinal() {
@@ -1236,9 +1268,10 @@ function fadeVolume(alvo, passo) {
 }
 var videoEl = $("video-declaracao");
 videoEl.addEventListener("play", function () {
+  videoEl.volume = 1; // vídeo no volume máximo
   if (!musicaAbaixada) {
     musicaAbaixada = true;
-    fadeVolume(0.07, 0.05); // piano bem baixinho de fundo
+    fadeVolume(0.03, 0.05); // piano quase mudo de fundo
   }
 });
 function restaurarMusica() {
@@ -1298,13 +1331,16 @@ videoEl.addEventListener("ended", restaurarMusica);
     $("frase-final").classList.add("mostrar");
     explodirPetalas();
     setTimeout(function () {
-      $("raspadinhas").classList.remove("oculto");
-      $("dica-raspadinha").classList.remove("oculto");
+      // Os vales ficam numa parte separada: mostra a seção e rola até ela
+      mostrarSecao("vales");
+      $("vales").classList.add("visivel");
       prepararRaspadinhas();
+      setTimeout(function () {
+        document.getElementById("vales").scrollIntoView({ behavior: "smooth" });
+      }, 300);
     }, 900);
-    // Depois que ela viu a frase e os vales, o vídeo aparece de novo,
-    // desta vez com o play funcionando normalmente.
-    setTimeout(mostrarVideoFinal, 2600);
+    // O vídeo aparece de novo só depois que ela passar pelos vales,
+    // através da última transição (o portal do coração).
   }
 
   function explodirPetalas() {
