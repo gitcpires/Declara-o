@@ -220,7 +220,7 @@
   #lightbox .legenda-lightbox { font-family: 'Dancing Script', cursive; color: #fff; font-size: 1.8rem; margin-top: 16px; }
   #lightbox .fechar { position: absolute; top: 16px; right: 20px; color: #fff; font-size: 2.2rem; line-height: 1; }
 
-  /* ---------- 23 motivos ---------- */
+  /* ---------- 24 motivos ---------- */
   .motivos-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .cartao-motivo { perspective: 800px; cursor: pointer; min-height: 150px; }
   .cartao-motivo .interno { position: relative; width: 100%; height: 100%; min-height: 150px; transition: transform .6s; transform-style: preserve-3d; }
@@ -542,10 +542,10 @@
 
 <!-- ============ 6. 23 MOTIVOS ============ -->
 <section id="motivos" class="oculto quadro">
-  <h2>23 motivos para te amar</h2>
+  <h2>24 motivos para te amar</h2>
   <p class="subtitulo">Um para cada ano juntos. Toque em um cartão para virar. 💕</p>
   <div class="motivos-grade" id="motivos-grade"></div>
-  <p class="motivos-contador">Você já virou <b id="motivos-virados">0</b> de 23 cartões</p>
+  <p class="motivos-contador">Você já virou <b id="motivos-virados">0</b> de 24 cartões</p>
 </section>
 
 <!-- ============ 7. FINAL ============ -->
@@ -772,10 +772,11 @@ envelopeWrap.addEventListener("click", function () {
     })(i);
   }
 
-  // Revela o restante da página e rola até o teaser do vídeo
+  // Travas: no começo só existe o teaser. Cada parte só é liberada
+  // depois que a anterior aciona o gatilho — o resto fica escondido
+  // e não dá para rolar até lá de uma vez.
   setTimeout(function () {
-    ["teaser-video", "carta", "contador", "galeria", "motivos", "final"].forEach(mostrarSecao);
-    document.querySelectorAll(".transicao").forEach(function (t) { t.classList.remove("oculto"); });
+    mostrarSecao("teaser-video");
     document.getElementById("teaser-video").scrollIntoView({ behavior: "smooth" });
     iniciarContador();
     observarQuadros(); // cada parte surge como um quadro ao rolar
@@ -862,6 +863,7 @@ function observarQuadros() {
     var vh = window.innerHeight;
     document.querySelectorAll(".transicao").forEach(function (t) {
       if (t.dataset.feito === "2") return;
+      if (t.classList.contains("oculto")) return; // travada: ainda não foi liberada
       if (t.getBoundingClientRect().top < vh * 1.2) {
         finalizarTransicao(t, $(t.getAttribute("data-alvo")));
       }
@@ -870,8 +872,12 @@ function observarQuadros() {
       if (q.classList.contains("oculto")) return;
       if (q.getBoundingClientRect().top < vh * 1.2) q.classList.add("visivel");
     });
-    document.querySelectorAll(".papel-carta p").forEach(function (p) { p.classList.add("visivel"); });
-    cartaRevelada = true;
+    // Só revela a carta se ela já foi liberada (senão, estraga a
+    // surpresa dos parágrafos aparecendo um por um)
+    if (!$("carta").classList.contains("oculto")) {
+      document.querySelectorAll(".papel-carta p").forEach(function (p) { p.classList.add("visivel"); });
+      cartaRevelada = true;
+    }
   }, 12000);
 }
 
@@ -884,11 +890,43 @@ function observarQuadros() {
    Cada função recebe (bloco, secao) e chama finalizarTransicao
    quando a animação termina. O balão é guiado pela rolagem.
 ============================================================ */
+/* Travas: cada parte só aparece depois que a anterior liberou.
+   Ordem: teaser → gatinho → balão → pétalas → cortina → coração
+   → vales → portal → vídeo. */
+var proximaTransicao = {
+  gato: "balao",
+  balao: "petalas",
+  petalas: "cortina-coracoes",
+  "cortina-coracoes": null,
+  portal: null
+};
+function desbloquearTransicao(tipo) {
+  var bloco = document.querySelector('.transicao[data-tipo="' + tipo + '"]');
+  if (!bloco) return;
+  bloco.classList.remove("oculto");
+  // Sem IntersectionObserver, dispara a transição na hora
+  if (!("IntersectionObserver" in window)) {
+    var fn = transicoes[tipo];
+    if (fn) fn(bloco, $(bloco.getAttribute("data-alvo")));
+  }
+}
 function finalizarTransicao(bloco, secao) {
   if (bloco.dataset.feito === "2") return;
   bloco.dataset.feito = "2";
   bloco.classList.add("feita");
-  if (secao) secao.classList.add("visivel");
+  if (secao) {
+    secao.classList.remove("oculto");
+    secao.classList.add("visivel");
+  }
+  // Trava: a próxima parte só é liberada quando esta termina
+  var tipo = bloco.getAttribute("data-tipo");
+  var proximo = proximaTransicao[tipo];
+  if (proximo) {
+    desbloquearTransicao(proximo);
+  } else if (tipo === "cortina-coracoes") {
+    // Depois da cortina de corações, libera o coração final
+    mostrarSecao("final");
+  }
   // Última transição: o portal revela o vídeo (mostra, carrega e rola até ele)
   if (bloco.getAttribute("data-alvo") === "video") {
     mostrarVideoFinal();
@@ -947,7 +985,9 @@ var transicoes = {
 function iniciarTransicoes() {
   var blocos = document.querySelectorAll(".transicao");
   if (!("IntersectionObserver" in window)) {
-    blocos.forEach(function (b) { finalizarTransicao(b, $(b.getAttribute("data-alvo"))); });
+    blocos.forEach(function (b) {
+      if (!b.classList.contains("oculto")) finalizarTransicao(b, $(b.getAttribute("data-alvo")));
+    });
     return;
   }
   var obs = new IntersectionObserver(function (entries) {
@@ -976,6 +1016,7 @@ function atualizarBalao() {
     balaoRaf = false;
     document.querySelectorAll(".transicao-balao").forEach(function (bloco) {
       if (bloco.dataset.feito) return;
+      if (bloco.classList.contains("oculto")) return; // travado: ainda não foi liberado
       var cena = bloco.querySelector(".transicao-cena");
       var rect = cena.getBoundingClientRect();
       var vh = window.innerHeight;
@@ -1068,6 +1109,8 @@ function iniciarTeaser() {
     palco.classList.add("oculto");
     $("teaser-dica").classList.add("oculto");
     $("teaser-triste").classList.remove("oculto");
+    // O tempo acabou: libera o gatinho (ele é quem revela a carta)
+    desbloquearTransicao("gato");
     setTimeout(function () {
       var secao = $("teaser-video");
       secao.classList.add("sumindo");
@@ -1168,7 +1211,7 @@ lightbox.addEventListener("click", function () {
 });
 
 /* ============================================================
-   5. 23 motivos para te amar (2003–2026)
+   5. 24 motivos para te amar (2003–2026)
    Escritos só com os fatos verdadeiros do briefing.
 ============================================================ */
 var motivos = [
@@ -1194,7 +1237,8 @@ var motivos = [
   "Porque o seu jeito de ser feliz me ensina a viver.",
   "Porque depois de 23 anos, eu ainda me apaixono por você.",
   "Porque você é o meu lar, onde quer que a gente esteja.",
-  "Porque 23 anos depois, eu te amo mais do que no primeiro dia."
+  "Porque 23 anos depois, eu te amo mais do que no primeiro dia.",
+  "Porque em 2026 eu te amo ainda mais do que em 2003."
 ];
 var motivosVirados = new Set();
 (function montarMotivos() {
@@ -1372,6 +1416,20 @@ videoEl.addEventListener("ended", restaurarMusica);
 /* ============================================================
    7b. Raspadinhas (raspar com o dedo)
 ============================================================ */
+/* O vídeo só aparece depois que o coração encheu E todos os vales
+   foram raspados: quando o último vale é revelado, o portal se abre. */
+var portalLiberado = false;
+function verificarValesCompletos() {
+  if (portalLiberado) return;
+  var total = document.querySelectorAll(".raspadinha").length;
+  var reveladas = document.querySelectorAll(".raspadinha.revelada").length;
+  if (total > 0 && reveladas >= total) {
+    portalLiberado = true;
+    desbloquearTransicao("portal");
+    var dica = $("dica-raspadinha");
+    if (dica) dica.textContent = "Todos os vales revelados! O portal do coração se abriu 💖 Role devagar…";
+  }
+}
 var raspadinhasProntas = false;
 function prepararRaspadinhas() {
   if (raspadinhasProntas) return;
@@ -1426,6 +1484,7 @@ function prepararRaspadinhas() {
       if (transparentes / total > 0.4) {
         revelada = true;
         el.classList.add("revelada");
+        verificarValesCompletos();
       }
     }
     canvas.addEventListener("pointerdown", function (e) { e.preventDefault(); raspando = true; raspar(e); });
