@@ -854,6 +854,40 @@ $("video-declaracao").addEventListener("ended", function () {
 });
 
 /* ============================================================
+   Piano baixinho enquanto o vídeo toca, para ouvir o vídeo
+============================================================ */
+var musicaAbaixada = false;
+var fadeInterval = null;
+function fadeVolume(alvo, passo) {
+  if (fadeInterval) { clearInterval(fadeInterval); fadeInterval = null; }
+  fadeInterval = setInterval(function () {
+    var v = musica.volume;
+    if (Math.abs(v - alvo) <= passo) {
+      musica.volume = alvo;
+      clearInterval(fadeInterval);
+      fadeInterval = null;
+    } else {
+      musica.volume = v + (alvo > v ? passo : -passo);
+    }
+  }, 60);
+}
+var videoEl = $("video-declaracao");
+videoEl.addEventListener("play", function () {
+  if (!musicaAbaixada) {
+    musicaAbaixada = true;
+    fadeVolume(0.07, 0.05); // piano bem baixinho de fundo
+  }
+});
+function restaurarMusica() {
+  if (musicaAbaixada) {
+    musicaAbaixada = false;
+    fadeVolume(1, 0.05); // volta o volume normal do piano
+  }
+}
+videoEl.addEventListener("pause", restaurarMusica);
+videoEl.addEventListener("ended", restaurarMusica);
+
+/* ============================================================
    7. Final: segurar o coração até encher
 ============================================================ */
 (function coracaoFinal() {
