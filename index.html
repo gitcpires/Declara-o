@@ -446,7 +446,12 @@ var videoCarregando = null;
 function carregarVideo() {
   if (videoCarregado) return Promise.resolve();
   if (videoCarregando) return videoCarregando;
-  videoCarregando = fetch("assets/video.b64").then(function (r) { return r.text(); }).then(function (b64) {
+  videoCarregando = Promise.all([
+    fetch("assets/video1.b64").then(function (r) { return r.text(); }),
+    fetch("assets/video2.b64").then(function (r) { return r.text(); }),
+    fetch("assets/video3.b64").then(function (r) { return r.text(); })
+  ]).then(function (partes) {
+    var b64 = partes.join("");
     var v = $("video-declaracao");
     v.src = b64ParaBlobUrl(b64, "video/mp4");
     v.load();
