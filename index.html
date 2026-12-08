@@ -291,9 +291,9 @@
     flex: 1; background: repeating-linear-gradient(90deg, #ff4d6d 0 14px, #e5385f 14px 28px);
     transition: transform .7s ease-in, opacity .7s ease-in;
   }
-  .transicao-gato .tesoura { position: absolute; top: 60px; left: 8%; font-size: 32px; opacity: 0; z-index: 2; }
-  .transicao-gato.cortando .tesoura { opacity: 1; animation: cortar 0.7s ease-in-out forwards; }
-  @keyframes cortar { from { left: 8%; transform: rotate(0deg); } to { left: 82%; transform: rotate(24deg); } }
+  .transicao-gato .patinha { position: absolute; top: 60px; left: 8%; font-size: 32px; opacity: 0; z-index: 2; }
+  .transicao-gato.cortando .patinha { opacity: 1; animation: arranhar 0.7s ease-in-out forwards; }
+  @keyframes arranhar { from { left: 8%; transform: rotate(0deg); } to { left: 82%; transform: rotate(24deg); } }
   .transicao-gato.caindo .metade.esq { transform: translateY(130%) rotate(-8deg); opacity: 0; }
   .transicao-gato.caindo .metade.dir { transform: translateY(130%) rotate(8deg); opacity: 0; }
 
@@ -435,7 +435,7 @@
   <div class="transicao-cena">
     <span class="gato">🐱</span>
     <div class="cortina-cena"><div class="metade esq"></div><div class="metade dir"></div></div>
-    <span class="tesoura">✂️</span>
+    <span class="patinha">🐾</span>
   </div>
   <p class="transicao-dica">Role devagar… o gatinho vai abrir o caminho 😺</p>
 </div>
@@ -903,11 +903,11 @@ function finalizarTransicao(bloco, secao) {
 }
 
 var transicoes = {
-  // Gatinho corta a cortina com a tesoura e ela cai, revelando a carta
+  // Gatinho corta a cortina com a patinha e ela cai, revelando a carta
   gato: function (bloco, secao) {
     bloco.classList.add("cortando");
-    setTimeout(function () { bloco.classList.add("caindo"); }, 700);
-    setTimeout(function () { finalizarTransicao(bloco, secao); }, 1500);
+    setTimeout(function () { bloco.classList.add("caindo"); }, 400);
+    setTimeout(function () { finalizarTransicao(bloco, secao); }, 1200);
   },
   // Balão grande sobe com a rolagem até o coração e explode
   balao: function (bloco, secao) {
@@ -959,7 +959,7 @@ function iniciarTransicoes() {
         if (fn) fn(bloco, $(bloco.getAttribute("data-alvo")));
       }
     });
-  }, { threshold: 0.35 });
+  }, { threshold: 0.2 });
   blocos.forEach(function (b) { obs.observe(b); });
   // O balão é guiado pela rolagem: atualiza a subida a cada rolagem
   window.addEventListener("scroll", atualizarBalao, { passive: true });
