@@ -1374,6 +1374,8 @@ videoEl.addEventListener("ended", restaurarMusica);
     instrucao.textContent = "Você conseguiu! ❤️";
     $("frase-final").classList.add("mostrar");
     explodirPetalas();
+    // Pausa para ela ler a mensagem final com calma antes dos vales:
+    // 5 segundos com o coração cheio e a chuva de pétalas
     setTimeout(function () {
       // Os vales ficam numa parte separada: mostra a seção e rola até ela
       mostrarSecao("vales");
@@ -1382,7 +1384,7 @@ videoEl.addEventListener("ended", restaurarMusica);
       setTimeout(function () {
         document.getElementById("vales").scrollIntoView({ behavior: "smooth" });
       }, 300);
-    }, 900);
+    }, 5000);
     // O vídeo aparece de novo só depois que ela passar pelos vales,
     // através da última transição (o portal do coração).
   }
