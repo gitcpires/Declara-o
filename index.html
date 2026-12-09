@@ -417,9 +417,9 @@
 <!-- ============ 2. TEASER DO VÍDEO (o vídeo é a primeira coisa) ============ -->
 <section id="teaser-video" class="oculto quadro">
   <h2>Um vídeo só para você 🎬</h2>
-  <p class="subtitulo">Ele começa em <span id="teaser-num">6</span> segundos… toque no play! ▶️</p>
+  <p class="subtitulo">Ele começa em <span id="teaser-num">10</span> segundos… toque no play! ▶️</p>
   <div class="teaser-palco" id="teaser-palco">
-    <div class="teaser-contagem" id="teaser-contagem">6</div>
+    <div class="teaser-contagem" id="teaser-contagem">10</div>
     <button class="btn-play-grande" id="btn-play-brincalhao" aria-label="Tocar o vídeo"><span>▶</span></button>
   </div>
   <p class="teaser-dica" id="teaser-dica">Corre, o botão foge! 😄</p>
@@ -781,7 +781,7 @@ envelopeWrap.addEventListener("click", function () {
     iniciarContador();
     observarQuadros(); // cada parte surge como um quadro ao rolar
     iniciarTransicoes(); // gatinho, balão, pétalas, cortina e portal revelam as seções
-    iniciarTeaser(); // contagem de 6s e o botão de play que foge
+    iniciarTeaser(); // contagem de 10s e o botão de play que foge
     // As outras fotos sobem como balões com uma linha
     soltarBaloes();
     // Deixa o vídeo baixado para estar pronto no final
@@ -1063,7 +1063,7 @@ function explodirBalao(bloco) {
 }
 
 /* ============================================================
-   1e. Teaser do vídeo: contagem de 6 segundos e o botão de
+   1e. Teaser do vídeo: contagem de 10 segundos e o botão de
    play que foge — mesmo clicando, ele não toca o vídeo.
 ============================================================ */
 var teaserIniciado = false;
@@ -1074,7 +1074,7 @@ function iniciarTeaser() {
   var btn = $("btn-play-brincalhao");
   var num = $("teaser-num");
   var contagem = $("teaser-contagem");
-  var segundos = 6;
+  var segundos = 10;
   // O botão foge de qualquer tentativa de toque e aparece em outro canto
   function fugir() {
     var pw = palco.clientWidth, ph = palco.clientHeight;
@@ -1094,7 +1094,7 @@ function iniciarTeaser() {
   // Mesmo que ela consiga clicar, o botão não toca o vídeo: só foge
   btn.addEventListener("click", function (e) { e.preventDefault(); fugir(); });
   palco.addEventListener("pointerdown", function (e) { if (e.target === palco) fugir(); });
-  // Contagem 6, 5, 4, 3, 2, 1 para assistir o vídeo
+  // Contagem 10, 9, 8, 7, 6, 5, 4, 3, 2, 1 para assistir o vídeo
   var intervalo = setInterval(function () {
     segundos -= 1;
     if (segundos <= 0) {
