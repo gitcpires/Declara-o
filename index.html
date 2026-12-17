@@ -249,12 +249,14 @@
     box-shadow: 0 10px 26px rgba(164,19,60,.18); font-variant-numeric: tabular-nums;
   }
   .btn-play-grande {
-    position: absolute; top: 160px; left: 50%; transform: translateX(-50%);
-    width: 96px; height: 96px; border-radius: 50%; border: 3px solid #fff;
+    position: absolute; top: 150px; left: 50%; transform: translateX(-50%);
+    width: min(320px, 86%); min-height: 96px; border-radius: 22px; border: 3px solid #fff;
     background: linear-gradient(135deg, #ff4d6d, #c9184a); color: #fff;
-    font-size: 38px; cursor: pointer; box-shadow: 0 10px 26px rgba(201,24,74,.45);
+    font-size: 1.08rem; font-weight: 700; line-height: 1.45; padding: 14px 18px;
+    cursor: pointer; box-shadow: 0 10px 26px rgba(201,24,74,.45);
     transition: left .22s ease, top .22s ease; touch-action: manipulation;
   }
+  .btn-play-grande .assinatura { display: block; margin-top: 6px; font-size: .92rem; font-weight: 600; opacity: .92; }
   .btn-play-grande span { display: inline-block; }
   .btn-play-grande.tremendo span { animation: tremer .3s ease; }
   @keyframes tremer {
@@ -434,11 +436,11 @@
 
 <!-- ============ 2. TEASER DO VÍDEO (o vídeo é a primeira coisa) ============ -->
 <section id="teaser-video" class="oculto quadro">
-  <h2>Um vídeo só para você 🎬</h2>
-  <p class="subtitulo">Ele começa em <span id="teaser-num">10</span> segundos… toque no play! ▶️</p>
+  <h2>Uma pergunta só para você 💌</h2>
+  <p class="subtitulo">Você tem <span id="teaser-num">10</span> segundos para responder… toque no botão! ❤️</p>
   <div class="teaser-palco" id="teaser-palco">
     <div class="teaser-contagem" id="teaser-contagem">10</div>
-    <button class="btn-play-grande" id="btn-play-brincalhao" aria-label="Tocar o vídeo"><span>▶</span></button>
+    <button class="btn-play-grande" id="btn-play-brincalhao" aria-label="Quero viver com você para sempre. E você, Simony, quer? Assinado: Cristiano"><span>Quero viver com você para sempre.<br>E você, Simony, quer? ❤️<span class="assinatura">Ass.: Cristiano</span></span></button>
   </div>
   <p class="teaser-dica" id="teaser-dica">Corre, o botão foge! 😄</p>
   <p class="teaser-triste oculto" id="teaser-triste">Você parece estar com dúvida na resposta 🤔<br>Enquanto se decide, vá rolando para baixo 👇</p>
