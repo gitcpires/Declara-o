@@ -264,6 +264,24 @@
   }
   .teaser-dica { color: #8a4b63; margin-top: 14px; }
   .teaser-triste { font-size: 1.15rem; line-height: 1.6; color: #6b2d40; margin-top: 20px; }
+  /* Mensagem fixa depois que o tempo acaba: fica na tela enquanto ela rola */
+  .teaser-triste.fixa {
+    position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 9999;
+    margin: 0 auto; max-width: 560px; padding: 16px 44px 16px 18px;
+    background: linear-gradient(135deg, #ff4d6d, #c9184a); color: #fff;
+    font-size: 1.3rem; font-weight: 800; line-height: 1.45; text-align: center;
+    border: 3px solid #fff; border-radius: 18px;
+    box-shadow: 0 14px 36px rgba(164,19,60,.55);
+    animation: mensagem-pulso 1.6s ease-in-out infinite;
+  }
+  .teaser-triste.fixa .fechar-mensagem {
+    position: absolute; top: 6px; right: 10px; border: 0; background: transparent;
+    color: #fff; font-size: 1.4rem; font-weight: 800; cursor: pointer; line-height: 1;
+  }
+  @keyframes mensagem-pulso {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
   #teaser-video.sumindo { opacity: 0; transition: opacity .8s ease; }
 
   /* ---------- Transições ao rolar (padrão reutilizável) ----------
@@ -423,7 +441,7 @@
     <button class="btn-play-grande" id="btn-play-brincalhao" aria-label="Tocar o vídeo"><span>▶</span></button>
   </div>
   <p class="teaser-dica" id="teaser-dica">Corre, o botão foge! 😄</p>
-  <p class="teaser-triste oculto" id="teaser-triste">Fico triste que você não quis assistir 😢 Se quer outra chance, vá rolando a tela devagar…</p>
+  <p class="teaser-triste oculto" id="teaser-triste">Você parece estar com dúvida na resposta 🤔<br>Enquanto se decide, vá rolando para baixo 👇</p>
 </section>
 
 <!-- TRANSIÇÃO 1 — GATINHO + CORTINA (revela a carta)
@@ -1108,14 +1126,24 @@ function iniciarTeaser() {
   function terminarTeaser() {
     palco.classList.add("oculto");
     $("teaser-dica").classList.add("oculto");
-    $("teaser-triste").classList.remove("oculto");
+    num.textContent = "0";
+    contagem.textContent = "0";
+    // Mensagem fixa e destacada: fica na tela enquanto ela rola para baixo.
+    // Ela sai do teaser e vai para o corpo da página, para não sumir junto
+    // com a seção. Só fecha se ela tocar no X.
+    var mensagem = $("teaser-triste");
+    mensagem.classList.remove("oculto");
+    mensagem.classList.add("fixa");
+    var fechar = document.createElement("button");
+    fechar.className = "fechar-mensagem";
+    fechar.type = "button";
+    fechar.setAttribute("aria-label", "Fechar mensagem");
+    fechar.textContent = "×";
+    fechar.addEventListener("click", function () { mensagem.classList.add("oculto"); });
+    mensagem.appendChild(fechar);
+    document.body.appendChild(mensagem);
     // O tempo acabou: libera o gatinho (ele é quem revela a carta)
     desbloquearTransicao("gato");
-    setTimeout(function () {
-      var secao = $("teaser-video");
-      secao.classList.add("sumindo");
-      setTimeout(function () { secao.classList.add("oculto"); }, 800);
-    }, 8000); // a mensagem triste fica 8s na tela, para ela ler com calma
   }
 }
 
