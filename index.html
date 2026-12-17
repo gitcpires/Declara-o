@@ -802,11 +802,24 @@ envelopeWrap.addEventListener("click", function () {
   // e não dá para rolar até lá de uma vez.
   setTimeout(function () {
     mostrarSecao("teaser-video");
-    document.getElementById("teaser-video").scrollIntoView({ behavior: "smooth", block: "center" });
+    // A seção nasce recolhida (altura zero) e cresce com animação;
+    // por isso ela é marcada visível já e a centralização espera a
+    // animação terminar, senão a conta da posição sai errada.
+    var secaoTeaser = document.getElementById("teaser-video");
+    secaoTeaser.classList.add("visivel");
+    function centralizarTeaser() {
+      var palco = document.getElementById("teaser-palco");
+      var ret = palco.getBoundingClientRect();
+      var destino = window.scrollY + ret.top - Math.max(0, (window.innerHeight - ret.height) / 2);
+      window.scrollTo({ top: destino, behavior: "smooth" });
+    }
+    setTimeout(centralizarTeaser, 700);
+    setTimeout(centralizarTeaser, 1400);
     iniciarContador();
     observarQuadros(); // cada parte surge como um quadro ao rolar
     iniciarTransicoes(); // gatinho, balão, pétalas, cortina e portal revelam as seções
-    iniciarTeaser(); // contagem de 10s e o botão de play que foge
+    // A contagem só começa depois de centralizar, para ela ver os 10s inteiros
+    setTimeout(iniciarTeaser, 1500);
     // As outras fotos sobem como balões com uma linha
     soltarBaloes();
     // Deixa o vídeo baixado para estar pronto no final
