@@ -329,17 +329,17 @@
   .transicao.feita::after { content: "❤️"; font-size: 16px; opacity: .5; }
 
   /* Gatinho + cortina (revela a carta) */
-  .transicao-gato .gato { font-size: 54px; display: block; text-align: center; line-height: 1.1; }
+  .transicao-gato .gato { font-size: 76px; display: block; text-align: center; line-height: 1.1; }
   .transicao-gato .cortina-cena {
-    height: 90px; margin-top: 6px; display: flex; border-radius: 12px; overflow: hidden;
+    height: 160px; margin-top: 6px; display: flex; border-radius: 12px; overflow: hidden;
     box-shadow: 0 8px 20px rgba(164,19,60,.25);
   }
   .transicao-gato .metade {
     flex: 1; background: repeating-linear-gradient(90deg, #ff4d6d 0 14px, #e5385f 14px 28px);
-    transition: transform .7s ease-in, opacity .7s ease-in;
+    transition: transform 1.5s ease-in, opacity 1.5s ease-in;
   }
-  .transicao-gato .patinha { position: absolute; top: 60px; left: 8%; font-size: 32px; opacity: 0; z-index: 2; }
-  .transicao-gato.cortando .patinha { opacity: 1; animation: arranhar 0.7s ease-in-out forwards; }
+  .transicao-gato .patinha { position: absolute; top: 90px; left: 8%; font-size: 44px; opacity: 0; z-index: 2; }
+  .transicao-gato.cortando .patinha { opacity: 1; animation: arranhar 1.9s ease-in-out forwards; }
   @keyframes arranhar { from { left: 8%; transform: rotate(0deg); } to { left: 82%; transform: rotate(24deg); } }
   .transicao-gato.caindo .metade.esq { transform: translateY(130%) rotate(-8deg); opacity: 0; }
   .transicao-gato.caindo .metade.dir { transform: translateY(130%) rotate(8deg); opacity: 0; }
@@ -1007,6 +1007,13 @@ function desbloquearTransicao(tipo) {
   var bloco = document.querySelector('.transicao[data-tipo="' + tipo + '"]');
   if (!bloco) return;
   bloco.classList.remove("oculto");
+  // Gatinho: traz a cena para o meio da tela, bem visível, antes de começar
+  if (tipo === "gato") {
+    setTimeout(function () {
+      var r = bloco.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top - (window.innerHeight - r.height) / 2, behavior: "smooth" });
+    }, 900);
+  }
   // Sem IntersectionObserver, dispara a transição na hora
   if (!("IntersectionObserver" in window)) {
     var fn = transicoes[tipo];
@@ -1047,8 +1054,8 @@ var transicoes = {
   // Gatinho corta a cortina com a patinha e ela cai, revelando a carta
   gato: function (bloco, secao) {
     bloco.classList.add("cortando");
-    setTimeout(function () { bloco.classList.add("caindo"); }, 400);
-    setTimeout(function () { finalizarTransicao(bloco, secao); }, 1200);
+    setTimeout(function () { bloco.classList.add("caindo"); }, 1700);
+    setTimeout(function () { finalizarTransicao(bloco, secao); }, 3600);
   },
   // Balão grande sobe com a rolagem até o coração e explode
   balao: function (bloco, secao) {
