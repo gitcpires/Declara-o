@@ -866,7 +866,7 @@ var baloesSoltos = false;
 function soltarBaloes() {
   if (baloesSoltos) return;
   baloesSoltos = true;
-  var fotos = document.querySelectorAll("#galeria .polaroid img");
+  var fotos = document.querySelectorAll("#galeria .polaroid:not([aria-hidden]) img");
   if (!fotos.length) return;
   var camada = document.createElement("div");
   camada.id = "baloes";
@@ -1303,46 +1303,85 @@ lightbox.addEventListener("click", function () {
   lightbox.classList.add("oculto");
   document.body.style.overflow = "";
 });
-/* Carrossel das fotos: deslizar, setas, pontinhos e avanço automático */
+/* Carrossel das fotos: deslizar, setas, pontinhos, avanço automático
+   e repetição suave — depois da última, as primeiras fotos voltam
+   sem salto brusco (cópias dos dois lados fazem a volta invisível). */
 (function () {
   var trilho = document.querySelector("#galeria .galeria");
-  var fotos = trilho ? trilho.querySelectorAll(".polaroid") : [];
+  var originais = trilho ? Array.prototype.slice.call(trilho.querySelectorAll(".polaroid")) : [];
   var pontosCaixa = $("carrossel-pontos");
-  if (!trilho || !fotos.length || !pontosCaixa) return;
-  var atual = 0;
+  if (!trilho || !originais.length || !pontosCaixa) return;
+  var total = originais.length;
+  // Cópias antes e depois: o fim emenda no começo sem voltar de uma vez
+  originais.slice().reverse().forEach(function (fig) {
+    var copia = fig.cloneNode(true);
+    copia.setAttribute("aria-hidden", "true");
+    trilho.insertBefore(copia, trilho.firstChild);
+  });
+  originais.forEach(function (fig) {
+    var copia = fig.cloneNode(true);
+    copia.setAttribute("aria-hidden", "true");
+    trilho.appendChild(copia);
+  });
+  var fotos = Array.prototype.slice.call(trilho.querySelectorAll(".polaroid"));
+  // Toque numa cópia também abre a foto grande
+  fotos.forEach(function (fig) {
+    fig.addEventListener("click", function () {
+      if (arrastouFoto) return;
+      var img = fig.querySelector("img");
+      $("lightbox-img").src = img.src;
+      $("lightbox-img").alt = img.alt;
+      $("lightbox-legenda").textContent = fig.querySelector("figcaption").textContent;
+      lightbox.classList.remove("oculto");
+      document.body.style.overflow = "hidden";
+    });
+  });
+  var atual = total; // começa na primeira foto de verdade
   var pausadoAte = 0;
-  fotos.forEach(function (_, i) {
+  var ajustando = false;
+  originais.forEach(function (_, i) {
     var ponto = document.createElement("button");
     ponto.className = "carrossel-ponto" + (i === 0 ? " ativo" : "");
     ponto.type = "button";
     ponto.setAttribute("aria-label", "Ir para a foto " + (i + 1));
-    ponto.addEventListener("click", function () { irPara(i); pausar(); });
+    ponto.addEventListener("click", function () { irPara(total + i); pausar(); });
     pontosCaixa.appendChild(ponto);
   });
   var pontos = pontosCaixa.querySelectorAll(".carrossel-ponto");
-  function irPara(i) {
-    atual = (i + fotos.length) % fotos.length;
-    trilho.scrollTo({ left: fotos[atual].offsetLeft - (trilho.clientWidth - fotos[atual].clientWidth) / 2, behavior: "smooth" });
+  function posicaoDe(i) {
+    return fotos[i].offsetLeft - (trilho.clientWidth - fotos[i].clientWidth) / 2;
+  }
+  function irPara(i, suave) {
+    atual = i;
+    trilho.scrollTo({ left: posicaoDe(atual), behavior: suave === false ? "auto" : "smooth" });
     marcar();
   }
   function marcar() {
-    pontos.forEach(function (p, i) { p.classList.toggle("ativo", i === atual); });
+    var real = ((atual - total) % total + total) % total;
+    pontos.forEach(function (p, i) { p.classList.toggle("ativo", i === real); });
   }
   function pausar() { pausadoAte = Date.now() + 9000; }
-  $("carrossel-anterior").addEventListener("click", function () { irPara(atual - 1); pausar(); });
-  $("carrossel-proxima").addEventListener("click", function () { irPara(atual + 1); pausar(); });
+  // Se parou numa cópia, pula sem animação para a foto igual de verdade
+  function corrigirVolta() {
+    if (ajustando) return;
+    if (atual >= total * 2) { ajustando = true; irPara(atual - total, false); ajustando = false; }
+    else if (atual < total) { ajustando = true; irPara(atual + total, false); ajustando = false; }
+  }
+  $("carrossel-anterior").addEventListener("click", function () { corrigirVolta(); irPara(atual - 1); pausar(); });
+  $("carrossel-proxima").addEventListener("click", function () { corrigirVolta(); irPara(atual + 1); pausar(); });
   var rolagemTimer = null;
   trilho.addEventListener("scroll", function () {
+    if (ajustando) return;
     clearTimeout(rolagemTimer);
     rolagemTimer = setTimeout(function () {
       var centro = trilho.scrollLeft + trilho.clientWidth / 2;
-      var melhor = 0, menorDist = Infinity;
+      var melhor = atual, menorDist = Infinity;
       fotos.forEach(function (f, i) {
         var dist = Math.abs(f.offsetLeft + f.clientWidth / 2 - centro);
         if (dist < menorDist) { menorDist = dist; melhor = i; }
       });
-      atual = melhor; marcar();
-    }, 80);
+      atual = melhor; marcar(); corrigirVolta();
+    }, 90);
   });
   // Distingue deslize de toque, para o deslize não abrir a foto grande
   var inicioX = null;
@@ -1354,6 +1393,8 @@ lightbox.addEventListener("click", function () {
     inicioX = null;
     setTimeout(function () { arrastouFoto = false; }, 250);
   });
+  // Começa na primeira foto de verdade, sem animação
+  requestAnimationFrame(function () { irPara(total, false); });
   // Avança sozinho a cada 4s, só com a galeria visível na tela
   setInterval(function () {
     var secao = $("galeria");
@@ -1361,6 +1402,7 @@ lightbox.addEventListener("click", function () {
     if (Date.now() < pausadoAte) return;
     var ret = secao.getBoundingClientRect();
     if (ret.bottom < 0 || ret.top > window.innerHeight) return;
+    corrigirVolta();
     irPara(atual + 1);
   }, 4000);
 })();
