@@ -911,9 +911,9 @@ function soltarBaloes() {
   fotos.forEach(function (img, i) {
     var balao = document.createElement("div");
     balao.className = "balao-foto";
-    balao.style.left = (4 + i * 18 + Math.random() * 6) + "vw";
+    balao.style.left = (2 + (i % 7) * 13.5 + Math.random() * 5) + "vw";
     balao.style.setProperty("--dur", (16 + Math.random() * 8) + "s");
-    balao.style.setProperty("--atraso", (i * 1.6 + Math.random()) + "s");
+    balao.style.setProperty("--atraso", (i * 2.2 + Math.random()) + "s");
     balao.style.setProperty("--balanco", (Math.random() * 30 - 15) + "px");
     var foto = document.createElement("img");
     foto.src = img.src;
